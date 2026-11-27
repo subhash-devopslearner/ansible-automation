@@ -3,9 +3,12 @@
   hosts: "{{ target_host | default('all') }}"
   gather_facts: false
 
+# Adhoc Command to delete a folder 
+# ansible  all -i inventory/lab1-windows-inventory.yml -m ansible.windows.win_file -a "path=C:\Autodesk state=absent"
   vars:
     # 🎯 Target folders to clean
     target_paths:
+      - 'C:\Users\student'
       - 'C:\Users\student\Contacts'
       - 'C:\Users\student\Desktop'
       - 'C:\Users\student\Documents'
@@ -25,7 +28,7 @@
 
     # ❌ Paths to exclude from deletion (exact match only)
     excluded_items:
-      - 'C:\Users\student\VirtualBox VM'
+      - 'C:\Users\student\VirtualBox VMs'
       - 'C:\Users\student\.VirtualBox'
       - 'C:\Users\student\Virtual Machines'
       - 'C:\Users\student\ntuser'
@@ -66,7 +69,7 @@
       - 'C:\xampp.rar'           
 
     # 🕒 Time window — delete files created within the last 1 hour
-    deletion_time_window: "-90d"  # e.g., "-1h" for 1 hour, "-1d" for 1 day, "-1w" for 1 week
+    deletion_time_window: "-1d"  # e.g., "-1h" for 1 hour, "-1d" for 1 day, "-1w" for 1 week
 
   tasks:
 
@@ -76,6 +79,7 @@
         file_type: file
         age: "{{ deletion_time_window }}"
         age_stamp: ctime
+        hidden: true
       loop: "{{ target_paths }}"
       loop_control:
         loop_var: current_path
@@ -87,6 +91,7 @@
         file_type: directory
         age: "{{ deletion_time_window }}"
         age_stamp: ctime
+        hidden: true
       loop: "{{ target_paths }}"
       loop_control:
         loop_var: current_path
